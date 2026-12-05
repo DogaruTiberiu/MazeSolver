@@ -1,3 +1,5 @@
+from bfs import bfs
+from solutie import reconstruieste
 with open("maze.txt",'r') as f:
     a = [linie.rstrip('\n') for linie in f if linie.rstrip('\n')]
        
@@ -12,10 +14,18 @@ for i in range(n):
         else:
             mat[i][j]=int(a[i][j])
         if  a[i][j]=='S':
-            start=[i,j]
+            start=(i,j)
         if  a[i][j]=='E':
-            stop=[i,j]
-print(start)
-print(stop)
-
-  
+            stop=(i,j)
+ok=bfs(start,stop,n,m,mat)
+if ok==-1:
+    print("Nu exista solutie!")
+else:
+    drum=reconstruieste(stop,start,ok)
+    for i in range(n):
+        for j in range(m):
+            if (i,j) in drum:
+                print("*",end="")
+            else:
+                print(a[i][j],end="")
+        print()
