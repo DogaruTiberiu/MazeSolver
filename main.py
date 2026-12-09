@@ -1,3 +1,5 @@
+import curses
+import time
 from bfs import bfs
 from astar import astar
 from solutie import reconstruieste
@@ -29,15 +31,25 @@ if n<150 and m<150:
     ok=bfs(start,stop,n,m,mat)
 else:
     ok=astar(start,stop,n,m,mat)
-# faci cu curses ca sa apara treptat drumul(rezolvarea),si sa schimbi in A*
 if ok==-1:
     print("Nu exista solutie!")
 else:
     drum=reconstruieste(stop,start,ok)
-    for i in range(n):
-        for j in range(m):
-            if (i,j) in drum:
-                print("*",end="")
-            else:
-                print(a[i][j],end="")
-        print()
+    stdscr = curses.initscr()
+    curses.noecho()
+    curses.curs_set(0)
+
+    try:
+        for i in range(n):
+            for j in range(m):
+                stdscr.addstr(i, j, a[i][j])
+            stdscr.refresh()
+        # 2. Punem steluțele pe drum una câte una
+        for i, j in reversed(drum):
+            stdscr.addstr(i, j, "*")
+            stdscr.refresh()
+            time.sleep(0.25)
+
+        stdscr.getch()
+    finally:
+        curses.endwin()
