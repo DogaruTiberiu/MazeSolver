@@ -1,4 +1,5 @@
 from bfs import bfs
+from astar import astar
 from solutie import reconstruieste
 with open("maze.txt",'r') as f:
     a = [linie.rstrip('\n') for linie in f if linie.rstrip('\n')]
@@ -23,9 +24,12 @@ for i in range(n):
             start=(i,j)
         if  a[i][j]=='E':
             stop=(i,j)
-
-ok=bfs(start,stop,n,m,mat)
-
+            
+if n<150 and m<150:
+    ok=bfs(start,stop,n,m,mat)
+else:
+    ok=astar(start,stop,n,m,mat)
+# faci cu curses ca sa apara treptat drumul(rezolvarea),si sa schimbi in A*
 if ok==-1:
     print("Nu exista solutie!")
 else:
