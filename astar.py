@@ -1,16 +1,16 @@
 import heapq
-#algoritm astar
+#algoritm a_star
 def astar(start, stop, n, m, mat):
     if start == stop:
         return {start: 0}
 
     viz = {start: 0}
 
-    # Distanța Manhattan
+    #distanța Manhattan
     def h(r, c):
         return abs(r - stop[0]) + abs(c - stop[1])
 
-    # Coada stochează: (f_score, distanta_d, rand, coloana)
+    #coada stochează: (f_score, distanta_d, rand, coloana)
     coada = [(h(start[0], start[1]), 0, start[0], start[1])]
 
     v = [-1, 0, 1, 0]
