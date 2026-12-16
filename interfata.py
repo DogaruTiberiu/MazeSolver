@@ -1,5 +1,8 @@
 import tkinter as tk
 from tkinter import filedialog
+import subprocess
+import sys
+import os
 from generator import genereaza , dimensiuni, salveaza
 from bfs import bfs
 from astar import astar
@@ -10,7 +13,6 @@ INALTIME_MAX = 480 #spatiu maxim (pixeli) ptr labirint
 
 # labirintul afisat acum (il tin minte ca sa-l poata folosi butonul Rezolva)
 stare = {"mat": None, "start": None, "stop": None, "dim": 15}
-img_stare = {"mat": None, "scara": 1, "puncte": [], "foto": None}
 
 window = tk.Tk()
 window.title("Maze Solver")
@@ -154,78 +156,10 @@ def rezolva():
     mesaj.config(text = "Drum gasit:" + str(viz[stop]) + "pasi")
     animeaza(drum , 0 , mat)
 
-def incarca_imagine():
-    import imagine
-   
-
-    nume = filedialog.askopenfilename(title="Alege o imagine",
-                                      filetypes=[("Imagini PNG", "*.png")])
-    if not nume:
-        return
-
-    mesaj.config(text="Se incarca imaginea...")
-    window.update()
-
-    img = imagine.citeste_imagine(nume)
-    date, scara, latime, inaltime = imagine.pentru_ecran(img, LATIME_MAX, INALTIME_MAX)
-    foto = tk.PhotoImage(data=date)
-
-    img_stare["mat"] = imagine.fa_matrice(img)
-    img_stare["scara"] = scara
-    img_stare["puncte"] = []
-    img_stare["foto"] = foto    
-    stare["mat"] = None          #"rezolva" nu mai lucreaza pe labirintul vechi
-
-    canvas.config(width=latime, height=inaltime)
-    canvas.delete("all")
-    canvas.create_image(0, 0, image=foto, anchor="nw")
-    mesaj.config(text="Da click pe START")
-
-
-def click_pe_imagine(event):
-    # click-urile conteaza doar cand e afisata o imagine si nu am ales inca ambele puncte
-    if stare["mat"] is not None or img_stare["mat"] is None:
-        return
-    if len(img_stare["puncte"]) >= 2:
-        return
-
-    if len(img_stare["puncte"]) == 0:
-        culoare = "green"
-    else:
-        culoare = "red"
-    canvas.create_oval(event.x - 6, event.y - 6, event.x + 6, event.y + 6,
-                       fill=culoare, outline=culoare)
-
-    # din pixeli de canvas in pixeli de imagine
-    scara = img_stare["scara"]
-    img_stare["puncte"].append((int(event.y / scara), int(event.x / scara)))
-
-    if len(img_stare["puncte"]) == 1:
-        mesaj.config(text="Acum da click pe FINAL")
-    else:
-        rezolva_imagine()
-
-
-def rezolva_imagine():
-    import imagine
-
-    mesaj.config(text="Caut drumul...")
-    window.update()
-
-    start, stop = img_stare["puncte"]
-    drum = imagine.gaseste_drum(img_stare["mat"], start, stop)
-    if drum is None:
-        mesaj.config(text="Nicio solutie!")
-        return
-
-    # din pixeli de imagine inapoi in pixeli de canvas
-    scara = img_stare["scara"]
-    puncte = []
-    for rand, col in drum:
-        puncte.append(col * scara)
-        puncte.append(rand * scara)
-    canvas.create_line(puncte, fill="orange", width=3)
-    mesaj.config(text="Drum gasit: " + str(len(drum) - 1) + " pasi")
+def deschide_labirintimg(): 
+    folder = os.path.dirname(os.path.abspath(__file__))
+    subprocess.Popen([sys.executable, "labirintimg.py"], cwd=folder)
+    mesaj.config(text="Click pe start, apoi pe final, apoi apasa ESC")
 
 bara = tk.Frame(window)
 bara.pack(before=canvas)
@@ -235,15 +169,6 @@ tk.Button(bara, text="Greu", command=lambda: genereaza_si_deseneaza("greu")).pac
 tk.Button(bara, text = "Rezolva", command=rezolva).pack(side = "left", padx=10)
 tk.Button(bara, text="Incarca fisier", command=incarca_fisier).pack(side="left")
 tk.Button(bara, text="Salveaza", command=salveaza_fisier).pack(side="left")
-tk.Button(bara, text="Incarca imagine", command=incarca_imagine).pack(side="left")
-canvas.bind("<Button-1>", click_pe_imagine)
-
-
-       
-
+tk.Button(bara, text="Labirint din imagine", command=deschide_labirintimg).pack(side="left")
 
 tk.mainloop()
-
-
-#de legat
-
