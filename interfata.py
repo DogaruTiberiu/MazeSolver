@@ -156,9 +156,14 @@ def rezolva():
     mesaj.config(text = "Drum gasit:" + str(viz[stop]) + "pasi")
     animeaza(drum , 0 , mat)
 
-def deschide_labirintimg(): 
+def deschide_labirintimg():
+    nume = filedialog.askopenfilename(title="Alege o imagine",
+                                      filetypes=[("Imagini", "*.png")])
+    if not nume:
+        return      #cancel :(
+
     folder = os.path.dirname(os.path.abspath(__file__))
-    subprocess.Popen([sys.executable, "labirintimg.py"], cwd=folder)
+    subprocess.Popen([sys.executable, "labirintimg.py", nume], cwd=folder)
     mesaj.config(text="Click pe start, apoi pe final, apoi apasa ESC")
 
 bara = tk.Frame(window)
