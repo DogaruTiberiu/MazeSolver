@@ -28,6 +28,20 @@ def genereaza(n,m):
     stop = (n - 2, m - 2)
     return mat, start, stop
 
+def salveaza(mat, start, stop, nume):
+    with open(nume, "w", encoding="utf-8") as f:
+        for rand in range(len(mat)):
+            linie = ""
+            for col in range(len(mat[0])):
+                if (rand, col) == start:
+                    linie += "S"
+                elif (rand, col) == stop:
+                    linie += "E"
+                elif mat[rand][col] == 1:
+                    linie += "1"
+                else:
+                    linie += "0"
+            f.write(linie + "\n")
 
 niveluri = {
     "usor": (9,15),
