@@ -1,8 +1,9 @@
 import cv2
 import numpy 
+import sys
 from astar import astar
 from solutie import reconstruieste
-img = cv2.imread("poza-1.png")
+img = cv2.imread(sys.argv[1] if len(sys.argv)>1 else "poza-1.png")
 img=cv2.resize(img,None,fx=0.5,fy=0.5,interpolation=cv2.INTER_AREA)
 img_cop=img.copy()
 #pun START si STOP prin input-ul userului
